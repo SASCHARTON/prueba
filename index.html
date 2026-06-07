@@ -1,58 +1,172 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Pedidos - SELCHU</title>
-  <style>body{font-family:Arial;max-width:900px;margin:20px auto;padding:10px}label{display:block;margin-top:8px}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Armado de Pedidos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        .status {
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-  <h1>Registro de Pedidos</h1>
-  <form id="form">
-    <label>Número de pedido<input id="pedido" required></label>
-    <label>Número de remito<input id="remito" required></label>
-    <label>Estado
-      <select id="estado">
-        <option>remitado</option><option>armado</option><option>despachado</option><option>entregado</option>
-      </select>
-    </label>
-    <label>Empresa de envío
-      <select id="empresa">
-        <option>vía cargo</option><option>transporte</option><option>retirada en oficina</option>
-      </select>
-    </label>
-    <label>Quién arma
-      <select id="armador">
-        <option>Juan</option><option>María</option><option>Otro</option>
-      </select>
-    </label>
-    <button type="submit">Guardar</button>
-  </form>
 
-  <h2>Pedidos guardados</h2>
-  <ul id="lista"></ul>
+<div class="container">
+    <h1>Sistema de Armado de Pedidos</h1>
 
-  <script>
-    const form = document.getElementById('form');
-    const lista = document.getElementById('lista');
-    function load(){ return JSON.parse(localStorage.getItem('pedidos')||'[]'); }
-    function save(arr){ localStorage.setItem('pedidos', JSON.stringify(arr)); render(); }
-    function render(){
-      lista.innerHTML=''; load().forEach(p=>{
-        const li=document.createElement('li');
-        li.textContent=`Pedido ${p.pedido} - ${p.estado} - ${p.empresa} - Armado por ${p.armador}`;
-        const btn=document.createElement('button'); btn.textContent='Ir a armado';
-        btn.onclick=()=> location.href=`armado.html?pedido=${encodeURIComponent(p.pedido)}`;
-        li.appendChild(btn); lista.appendChild(li);
-      });
+    <h2>Crear Pedido</h2>
+    <label>Número de Pedido</label>
+    <input id="pedido" type="text">
+
+    <label>Número de Remito</label>
+    <input id="remito" type="text">
+
+    <label>Nombre del Cliente</label>
+    <input id="cliente" type="text">
+
+    <label>Cantidad de Ítems</label>
+    <input id="items" type="number">
+
+    <label>Armador</label>
+    <select id="armador">
+        <option value="">Seleccionar...</option>
+        <option>Juan</option>
+        <option>María</option>
+        <option>Carlos</option>
+    </select>
+
+    <label>Observaciones</label>
+    <textarea id="obs"></textarea>
+
+    <button onclick="crearPedido()">Guardar Pedido</button>
+
+    <h2>Pedidos Registrados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Armador</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+    </table>
+</div>
+
+<script>
+    let pedidos = [];
+
+    function crearPedido() {
+        const pedido = document.getElementById('pedido').value;
+        const remito = document.getElementById('remito').value;
+        const cliente = document.getElementById('cliente').value;
+        const items = document.getElementById('items').value;
+        const armador = document.getElementById('armador').value;
+        const obs = document.getElementById('obs').value;
+
+        if (!pedido || !remito || !cliente || !items || !armador) {
+            alert("Faltan datos obligatorios");
+            return;
+        }
+
+        const nuevo = {
+            pedido,
+            remito,
+            cliente,
+            items,
+            armador,
+            obs,
+            inicio: new Date().toLocaleString(),
+            fin: "-",
+            estado: "En armado"
+        };
+
+        pedidos.push(nuevo);
+        actualizarTabla();
+        limpiarFormulario();
     }
-    form.onsubmit=e=>{
-      e.preventDefault();
-      const p={ pedido:pedido.value, remito:remito.value, estado:estado.value, empresa:empresa.value, armador:armador.value, armadoStart:null, armadoEnd:null };
-      const arr=load(); arr.push(p); save(arr);
-      form.reset(); render();
-    };
-    render();
-  </script>
+
+    function actualizarTabla() {
+        const tabla = document.getElementById('tabla');
+        tabla.innerHTML = "";
+
+        pedidos.forEach(p => {
+            const fila = `
+                <tr>
+                    <td>${p.pedido}</td>
+                    <td>${p.cliente}</td>
+                    <td>${p.armador}</td>
+                    <td>${p.inicio}</td>
+                    <td>${p.fin}</td>
+                    <td class='status'>${p.estado}</td>
+                </tr>`;
+            tabla.innerHTML += fila;
+        });
+    }
+
+    function limpiarFormulario() {
+        document.getElementById('pedido').value = "";
+        document.getElementById('remito').value = "";
+        document.getElementById('cliente').value = "";
+        document.getElementById('items').value = "";
+        document.getElementById('armador').value = "";
+        document.getElementById('obs').value = "";
+    }
+</script>
+
 </body>
 </html>
