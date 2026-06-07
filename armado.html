@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Armado</title></head>
+<body>
+  <h1>Armado de pedido</h1>
+  <div id="info"></div>
+  <button id="start">Iniciar armado</button>
+  <button id="end">Finalizar armado</button>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const pedido=params.get('pedido');
+    const info=document.getElementById('info');
+    const arr=JSON.parse(localStorage.getItem('pedidos')||'[]');
+    const p=arr.find(x=>x.pedido===pedido);
+    if(!p){ info.textContent='Pedido no encontrado'; }
+    else{
+      function show(){ info.innerHTML=`Pedido ${p.pedido}<br>Armador: ${p.armador}<br>Inicio: ${p.armadoStart||'-'}<br>Fin: ${p.armadoEnd||'-'}`; }
+      document.getElementById('start').onclick=()=>{
+        p.armadoStart=new Date().toISOString(); localStorage.setItem('pedidos',JSON.stringify(arr)); show();
+      };
+      document.getElementById('end').onclick=()=>{
+        p.armadoEnd=new Date().toISOString(); localStorage.setItem('pedidos',JSON.stringify(arr)); show();
+      };
+      show();
+    }
+  </script>
+</body>
+</html>
