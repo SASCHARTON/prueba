@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Pedidos - SELCHU</title>
+  <style>body{font-family:Arial;max-width:900px;margin:20px auto;padding:10px}label{display:block;margin-top:8px}</style>
+</head>
+<body>
+  <h1>Registro de Pedidos</h1>
+  <form id="form">
+    <label>Número de pedido<input id="pedido" required></label>
+    <label>Número de remito<input id="remito" required></label>
+    <label>Estado
+      <select id="estado">
+        <option>remitado</option><option>armado</option><option>despachado</option><option>entregado</option>
+      </select>
+    </label>
+    <label>Empresa de envío
+      <select id="empresa">
+        <option>vía cargo</option><option>transporte</option><option>retirada en oficina</option>
+      </select>
+    </label>
+    <label>Quién arma
+      <select id="armador">
+        <option>Juan</option><option>María</option><option>Otro</option>
+      </select>
+    </label>
+    <button type="submit">Guardar</button>
+  </form>
+
+  <h2>Pedidos guardados</h2>
+  <ul id="lista"></ul>
+
+  <script>
+    const form = document.getElementById('form');
+    const lista = document.getElementById('lista');
+    function load(){ return JSON.parse(localStorage.getItem('pedidos')||'[]'); }
+    function save(arr){ localStorage.setItem('pedidos', JSON.stringify(arr)); render(); }
+    function render(){
+      lista.innerHTML=''; load().forEach(p=>{
+        const li=document.createElement('li');
+        li.textContent=`Pedido ${p.pedido} - ${p.estado} - ${p.empresa} - Armado por ${p.armador}`;
+        const btn=document.createElement('button'); btn.textContent='Ir a armado';
+        btn.onclick=()=> location.href=`armado.html?pedido=${encodeURIComponent(p.pedido)}`;
+        li.appendChild(btn); lista.appendChild(li);
+      });
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const p={ pedido:pedido.value, remito:remito.value, estado:estado.value, empresa:empresa.value, armador:armador.value, armadoStart:null, armadoEnd:null };
+      const arr=load(); arr.push(p); save(arr);
+      form.reset(); render();
+    };
+    render();
+  </script>
+</body>
+</html>
